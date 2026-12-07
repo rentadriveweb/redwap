@@ -1,0 +1,182 @@
+<section class="checkout-page">
+  <div class="wrap checkout-grid">
+    <form class="checkout-form" [formGroup]="form" (ngSubmit)="onContinue()">
+
+      <div class="checkout-section">
+        <h3>1. Trip Details</h3>
+        <div class="checkout-row">
+          <div class="field">
+            <label for="pickupLocation">Pick-up Location</label>
+            <app-location-input formControlName="pickupLocation"></app-location-input>
+            <div class="error" *ngIf="f['pickupLocation'].invalid && f['pickupLocation'].touched">Please enter a pick-up location.</div>
+          </div>
+          <div class="field">
+            <label for="pickupDateTime">Pick-up Date &amp; Time</label>
+            <input id="pickupDateTime" type="datetime-local" formControlName="pickupDateTime" [attr.min]="minDateTime">
+            <div class="error" *ngIf="f['pickupDateTime'].invalid && f['pickupDateTime'].touched">Required.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>{{ form.value.multiDestination ? 'Destination 1' : 'Drop-off Location' }}</label>
+          <app-location-input formControlName="dropoffLocation"></app-location-input>
+          <div class="error" *ngIf="f['dropoffLocation'].invalid && f['dropoffLocation'].touched">Please enter a drop-off location.</div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" formControlName="multiDestination">
+          Drop-off in Multiple Destinations
+        </label>
+
+        <div class="location-list" *ngIf="form.value.multiDestination" formArrayName="additionalDropoffs">
+          <div class="location-row" *ngFor="let loc of additionalDropoffs.controls; let i = index">
+            <div class="field">
+              <label>Destination {{ i + 2 }}</label>
+              <div class="location-input-row">
+                <app-location-input [formControlName]="i"></app-location-input>
+                <button type="button" class="remove-location" (click)="removeLocation(i)" aria-label="Remove this destination">✕</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="add-location" (click)="addLocation()">+ Add Another Destination</button>
+        </div>
+      </div>
+
+      <div class="checkout-section">
+        <h3>2. Personal Details</h3>
+        <div class="checkout-row three">
+          <div class="field">
+            <label for="fullName">Full Name</label>
+            <input id="fullName" type="text" formControlName="fullName" placeholder="Rohit Sharma">
+            <div class="error" *ngIf="f['fullName'].invalid && f['fullName'].touched">Please enter your name.</div>
+          </div>
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input id="email" type="email" formControlName="email" placeholder="rohit.sharma&#64;email.com">
+            <div class="error" *ngIf="f['email'].invalid && f['email'].touched">Please enter a valid email.</div>
+          </div>
+          <div class="field">
+            <label for="phone">Phone Number</label>
+            <input id="phone" type="tel" formControlName="phone" placeholder="+91 98765 43210">
+            <div class="error" *ngIf="f['phone'].invalid && f['phone'].touched">Please enter a valid phone number.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkout-section">
+        <h3>3. Additional Information</h3>
+        <p class="section-hint">Your chauffeur handles the driving — we just need this to verify who's booking.</p>
+        <div class="checkout-row three">
+          <div class="field">
+            <label for="dateOfBirth">Date of Birth</label>
+            <input id="dateOfBirth" type="date" formControlName="dateOfBirth">
+            <div class="error" *ngIf="f['dateOfBirth'].invalid && f['dateOfBirth'].touched">Required.</div>
+          </div>
+          <div class="field">
+            <label for="nationality">Nationality</label>
+            <input id="nationality" type="text" formControlName="nationality">
+          </div>
+          <div class="field">
+            <label for="idProofType">ID Proof</label>
+            <select id="idProofType" formControlName="idProofType">
+              <option *ngFor="let type of idProofTypes" [value]="type">{{ type }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="checkout-row" *ngIf="f['idProofType'].value === 'Other'">
+          <div class="field">
+            <label for="otherDocumentName">Specify Document</label>
+            <input id="otherDocumentName" type="text" formControlName="otherDocumentName" placeholder="e.g. PAN Card, Driving Licence">
+            <div class="error" *ngIf="f['otherDocumentName'].invalid && f['otherDocumentName'].touched">Please specify the document type.</div>
+          </div>
+        </div>
+
+        <div class="checkout-row">
+          <div class="field">
+            <label for="idNumber">ID Number</label>
+            <input id="idNumber" type="text" formControlName="idNumber" [placeholder]="idProofFormats[f['idProofType'].value].placeholder">
+            <div class="field-hint">Format: {{ idProofFormats[f['idProofType'].value].hint }}</div>
+            <div class="error" *ngIf="f['idNumber'].invalid && f['idNumber'].touched">
+              Please enter a valid {{ f['idProofType'].value }} number ({{ idProofFormats[f['idProofType'].value].hint }}).
+            </div>
+          </div>
+          <div class="field">
+            <label for="address">Address</label>
+            <input id="address" type="text" formControlName="address" placeholder="No. 45, 2nd Cross, Indiranagar, Bangalore, Karnataka – 560038">
+            <div class="error" *ngIf="f['address'].invalid && f['address'].touched">Required.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkout-footer">
+        <div class="checkout-badges">
+          <span>✅ Free Cancellation <small>Cancel up to 24 hours before pick-up for a full refund</small></span>
+        </div>
+        <button type="submit" class="btn btn-orange checkout-continue">Send Booking Request →</button>
+      </div>
+      <p class="checkout-confirm" *ngIf="submitted">
+        ✅ Opened WhatsApp with your trip details — send the message to confirm your booking request with our team.
+      </p>
+    </form>
+
+    <aside class="checkout-summary">
+      <div class="summary-head">
+        <h4>Your Booking Summary</h4>
+        <a routerLink="/fleet">Edit</a>
+      </div>
+
+      <div class="summary-vehicle">
+        <img [src]="localImage()" [alt]="vehicle.name">
+        <div>
+          <b>{{ vehicle.name }}</b>
+          <div class="summary-specs">
+            <span>⛽ {{ vehicle.fuel }}</span>
+            <span>⚙ {{ vehicle.transmission }}</span>
+            <span>👤 {{ vehicle.seats }} Seats</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-timeline">
+        <div class="timeline-row">
+          <span class="dot pickup"></span>
+          <div>
+            <b>Pick-up</b>
+            <small>{{ form.value.pickupLocation }}</small>
+            <small *ngIf="form.value.pickupDateTime">{{ formatDate(form.value.pickupDateTime) }}</small>
+          </div>
+        </div>
+        <div class="timeline-row">
+          <span class="dot dropoff"></span>
+          <div>
+            <b>Drop-off</b>
+            <small>{{ form.getRawValue().dropoffLocation }}</small>
+            <small *ngFor="let loc of additionalDropoffs.controls">→ {{ loc.value }}</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-costs">
+        <div class="cost-row"><span>Base Package (8 hrs/80kM)</span><span>₹{{ baseRate | number }}</span></div>
+        <div class="cost-row"><span>Extra Hours / Extra kms</span><span class="muted" *ngIf="vehicle.extraHourRate">₹{{ vehicle.extraHourRate | number }}/hr, ₹{{ vehicle.extraKmRate | number }}/km</span><span class="muted" *ngIf="!vehicle.extraHourRate">As per rate card</span></div>
+        <div class="cost-row"><span>Taxes &amp; Fees (18% GST)</span><span>₹{{ taxes | number }}</span></div>
+        <div class="cost-row total"><span>Total Amount</span><span>₹{{ total | number }}</span></div>
+      </div>
+
+      <div class="summary-note">
+        <span class="ico">🔒</span>
+        <div>
+          <b>Your details are safe</b>
+          <small>We only use this to prepare your quote — payment is arranged directly with our team, not on this page.</small>
+        </div>
+      </div>
+
+      <div class="summary-help">
+        <b>Need Help?</b>
+        <p>Our support team is here to help you 24/7</p>
+        <a href="tel:+919900010356">📞 +91 99000 10356</a>
+        <a href="mailto:bookings@rentadrive.in">✉ bookings&#64;rentadrive.in</a>
+      </div>
+    </aside>
+  </div>
+</section>
